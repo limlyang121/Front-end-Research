@@ -82,7 +82,9 @@ export function AppLayout() {
                 <ThemeIcon size="lg" radius="md">
                   <TbBooks size={20} />
                 </ThemeIcon>
-                <Title order={4}>Research Conference</Title>
+                <Title order={4} fz={{ base: 'md', sm: 'xl' }} style={{ whiteSpace: 'nowrap' }}>
+                  Research Conference
+                </Title>
               </Group>
             </Anchor>
           </Group>
