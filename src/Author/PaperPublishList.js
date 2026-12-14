@@ -7,7 +7,7 @@ import { Button, ButtonGroup, Container, Input, Label, Table } from 'reactstrap'
 import { dateFormat, downloadFile } from '../General/GeneralFunction';
 import { NoDataToDisplay } from '../General/GeneralDisplay';
 import { fullNameDetails } from '../General/GeneralFunction';
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 
 function PaperPublishList() {
 
@@ -100,7 +100,7 @@ function PaperPublishList() {
 
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>

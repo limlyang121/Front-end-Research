@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Card, CardBody, CardFooter, CardHeader, Container } from 'reactstrap';
 import { getPaperReviewsAPI } from './Axios';
 import { displayErrorMessage } from '../General/GeneralFunction';
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 
 
 function PaperReview() {
@@ -73,7 +73,7 @@ function PaperReview() {
             <Container fluid className='full-height-container'>
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>

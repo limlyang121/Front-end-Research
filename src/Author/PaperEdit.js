@@ -6,7 +6,7 @@ import { Container, Input, Button, Form } from 'reactstrap';
 import { addPapers } from './Axios';
 import { getPaperByID, updatePaper } from './Axios';
 import { displayErrorMessage } from '../General/GeneralFunction';
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 
 
 function PaperEdit() {
@@ -129,7 +129,7 @@ function PaperEdit() {
 
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>
@@ -171,7 +171,7 @@ function PaperEdit() {
                             <br />
 
                             {isLoading ? (
-                                <CircularProgress />
+                                <Loader />
                             ) : (
                                 <Button type='submit' color='primary'>Submit</Button>
                             )}

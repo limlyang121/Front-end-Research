@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Button, Container, Form, FormGroup, Input, Label } from 'reactstrap';
 import { getOneReviewsAPI, SubmitReviewAPI, UpdateReviewAPI } from './Axios';
 import { displayErrorMessage } from '../General/GeneralFunction';
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 
 function ReviewerReviewForm() {
 
@@ -110,7 +110,7 @@ function ReviewerReviewForm() {
             <Container fluid className='full-height-container'>
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>
@@ -142,7 +142,7 @@ function ReviewerReviewForm() {
                             <br />
 
                             {buttonLoading ? (
-                                <CircularProgress />
+                                <Loader />
                             ) : (
                                 <Button type='submit' color='primary'>Submit Review  </Button>
                             )}

@@ -5,7 +5,7 @@ import { Button, ButtonGroup, Container, Table } from 'reactstrap';
 import { Link } from 'react-router-dom';
 import { deactivationAccount, getAllNonActiveUsers, getAllUsers, activateAccountAPI, getTotalUsers } from './adminAxios';
 import { NoDataToDisplay } from '../General/GeneralDisplay';
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 
 const UserList = () => {
   const [users, setUsers] = useState([]);
@@ -132,7 +132,7 @@ const UserList = () => {
 
         {loading ? (
           <div style={{ textAlign: 'center', margin: '20px' }}>
-            <CircularProgress color="primary" />
+            <Loader />
           </div>
         ) : userList.length === 0 ? (
           <NoDataToDisplay />

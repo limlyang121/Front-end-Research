@@ -1,6 +1,5 @@
 import React from 'react';
 import { Route, Routes } from 'react-router-dom';
-import GoogleDriveUpload from '../Author/Test/GoogleDriveUpload';
 import PaperPublishList from '../Author/PaperPublishList';
 import PaperReview from '../Author/PaperReview';
 import PaperRead from '../Author/PaperRead';
@@ -18,7 +17,6 @@ const AuthorRoute = () => {
                 <Route path='papers/read/:id' exact={true} element={<PaperRead />} />
                 <Route path='papers/:id/review' exact={true} element={<PaperReview />} />
                 <Route path='papers/publish' exact={true} element={<PaperPublishList />} />
-                <Route path='test' exact={true} element={<GoogleDriveUpload />} />
                 <Route path='*' exact={true} element={<PageNotFound />} />
 
             </Routes>

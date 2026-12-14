@@ -3,7 +3,7 @@ import { Button, Container, Form, FormGroup, Input, Label } from 'reactstrap';
 import { getUserByID, resetPasswordAPI } from './adminAxios';
 import { useNavigate, useParams } from 'react-router-dom';
 import { displayErrorMessage } from '../General/GeneralFunction';
-import { CircularProgress } from '@material-ui/core';
+import { Loader } from '@mantine/core';
 
 const UserRead = () => {
     const { id } = useParams();
@@ -85,7 +85,7 @@ const UserRead = () => {
 
             {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>

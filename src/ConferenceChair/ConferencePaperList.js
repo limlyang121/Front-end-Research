@@ -7,7 +7,7 @@ import BidData from './Component/BidData';
 import PaperData from './Component/PaperData';
 import { NoDataToDisplay } from '../General/GeneralDisplay';
 import HistoryData from './Component/HistoryData';
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 
 
 function ConferencePaperList() {
@@ -75,7 +75,7 @@ function ConferencePaperList() {
 
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>

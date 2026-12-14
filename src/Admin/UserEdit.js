@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Container, Form, FormGroup, Input, Label } from 'reactstrap';
 import { updateUser, addUser, getUserByID, getAllRoles } from './adminAxios';
 import { displayErrorMessage } from '../General/GeneralFunction';
-import { CircularProgress } from '@material-ui/core';
+import { Loader } from '@mantine/core';
 
 
 const UserEdit = () => {
@@ -188,7 +188,7 @@ const UserEdit = () => {
 
                     <FormGroup>
                             {loadingAnimation ? (
-                                <CircularProgress />
+                                <Loader />
                             ) : (
                                 <div>
                                     <Button color="primary" type="submit">Save</Button>{' '}

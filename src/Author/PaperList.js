@@ -6,7 +6,7 @@ import { Button, ButtonGroup, Container, Table } from 'reactstrap';
 import { getMyPapers, deletePapers, getMyTotalPapers } from './Axios';
 import { dateFormat, downloadFile } from '../General/GeneralFunction';
 import { NoDataToDisplay } from '../General/GeneralDisplay';
-import { CircularProgress } from '@material-ui/core';
+import { Loader } from '@mantine/core';
 
 
 function PaperList() {
@@ -90,7 +90,7 @@ function PaperList() {
 
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>

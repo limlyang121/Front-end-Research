@@ -3,7 +3,7 @@ import { getPendingPapers, addToBlackListAPI, getBanPapers, DeleteFromBlackListA
 import { Button, ButtonGroup, Container, Table, Form, Input } from 'reactstrap';
 import { dateFormat, downloadFile, fullName } from '../General/GeneralFunction';
 import { NoDataToDisplay } from '../General/GeneralDisplay';
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 import Swal from 'sweetalert2';
 
 function ReviewerBid() {
@@ -233,7 +233,7 @@ function ReviewerBid() {
 
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>

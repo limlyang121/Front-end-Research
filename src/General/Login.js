@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { LoginUser } from "./Axios/Axios";
 import { storeTokenData } from "./Axios/Axios";
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 
 
 import "./Login.css";
@@ -76,7 +76,7 @@ function Login() {
 
                       {loading ? (
                         <div className="loadingStyle">
-                          <CircularProgress />
+                          <Loader />
                         </div>
                       ) : (
                         <div class="d-grid">

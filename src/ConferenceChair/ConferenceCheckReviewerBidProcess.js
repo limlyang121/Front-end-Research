@@ -4,7 +4,7 @@ import { fetchAllBidsByPaperIDAPI } from './Axios';
 import { Link, useParams } from 'react-router-dom';
 import { deleteFromBidAPI } from '../Reviewer/Axios';
 import { dateFormat, fullNameDetails } from '../General/GeneralFunction';
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 import Swal from 'sweetalert2';
 
 
@@ -71,7 +71,7 @@ function ConferenceCheckReviewerBidProcess() {
 
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>

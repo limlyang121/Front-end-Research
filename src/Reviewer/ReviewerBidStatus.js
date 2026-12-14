@@ -7,7 +7,7 @@ import { deleteFromBidAPI, getBidByStatus } from './Axios';
 import { downloadFile } from '../General/GeneralFunction';
 import { NoDataToDisplay } from '../General/GeneralDisplay';
 
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 import Swal from 'sweetalert2';
 
 
@@ -119,7 +119,7 @@ function ReviewerBidStatus() {
 
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>

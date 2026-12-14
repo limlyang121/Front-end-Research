@@ -7,7 +7,7 @@ import { AcceptBidAPI, cancelBidAPI, fetchPendingBidsAPI, RejectBidAPI } from '.
 import { FaCheck, FaRegTimesCircle } from 'react-icons/fa';
 import { MdRestore } from 'react-icons/md';
 import { NoDataToDisplay } from '../General/GeneralDisplay';
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 import Swal from 'sweetalert2';
 
 
@@ -184,7 +184,7 @@ function ConferenceReviewerBid() {
 
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>

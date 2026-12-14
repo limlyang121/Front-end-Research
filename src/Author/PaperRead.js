@@ -8,7 +8,7 @@ import { getPaperByID } from './Axios';
 import './PaperRead.css'
 
 import { dateFormat, displayErrorMessage } from '../General/GeneralFunction';
-import { CircularProgress } from '@material-ui/core';
+import { Loader } from '@mantine/core';
 
 function PaperRead() {
 
@@ -42,7 +42,7 @@ function PaperRead() {
 
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>

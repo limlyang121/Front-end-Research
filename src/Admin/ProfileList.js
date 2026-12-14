@@ -4,7 +4,7 @@ import * as React from 'react';
 import { deleteRole, getAllRoles } from './adminAxios'
 import { Link } from 'react-router-dom';
 import { Button, ButtonGroup, Container, Table } from 'reactstrap';
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 
 
 
@@ -63,7 +63,7 @@ function ProfileList() {
 
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>) : (
                     <Table striped bordered hover className="mt-4">
                         <thead>

@@ -5,7 +5,7 @@ import { fetchAllReviewsByPaperIDAPI } from './Axios';
 import { useNavigate, useParams } from 'react-router-dom';
 import AllReviewsForSpecifiedPaper from './Component/AllReviewsForSpecifiedPaper';
 import { Container } from 'reactstrap';
-import { CircularProgress } from "@material-ui/core";
+import { Loader } from '@mantine/core';
 
 function ConferenceAllReviewerReviews() {
     const navigate = useNavigate();
@@ -48,7 +48,7 @@ function ConferenceAllReviewerReviews() {
 
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>

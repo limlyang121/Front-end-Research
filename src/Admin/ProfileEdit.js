@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Form, Container, FormGroup, Input, Label, Button } from 'reactstrap';
 import { addRole, getRoleByName, updateRole } from './adminAxios';
-import { CircularProgress } from '@material-ui/core';
+import { Loader } from '@mantine/core';
 
 function ProfileEdit() {
 
@@ -80,7 +80,7 @@ function ProfileEdit() {
             <Container fluid className='full-height-container'>
                 {loading ? (
                     <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <CircularProgress color="primary" />
+                        <Loader />
                     </div>
                 ) : (
                     <div>
