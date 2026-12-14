@@ -1,18 +1,20 @@
-import {Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Navigate } from 'react-router-dom';
+import { notifyError } from '../components/feedback';
 
+// Notifies in an effect, not during render.
+const RedirectToLogin = () => {
+    useEffect(() => {
+        notifyError('Please log in');
+    }, []);
+    return <Navigate to="/login" replace />;
+};
 
 const RoleCheck = ({ role, children }) => {
-    try {
-        const myRole = sessionStorage.getItem("myRole");
-        if (myRole.toLowerCase() === role) {
-            return children
-        } else {
-            return <Navigate to={"/denied"} />
-        }
-    } catch (error) {
-        alert("Please Login ")
-        return <Navigate to={"/login"} />
-    }
-}
+    const myRole = sessionStorage.getItem("myRole");
+    if (myRole === null) return <RedirectToLogin />;
+    if (myRole.toLowerCase() === role) return children;
+    return <Navigate to={"/denied"} />;
+};
 
 export default RoleCheck
