@@ -158,7 +158,7 @@ These are PaperRead, UserRead, PaperReview and ConferenceAllReviewerReviews (wit
 - **Landing (`/`):** the same content, restructured.
   - **Top section:** app name, a one-line description, a "Try the demo" button (to `/login`), and LinkedIn and GitHub links plus the two code-repository links. These replace the `MyInfoBox` hover tab and the fixed `TrySystem` button.
   - **How it works:** a Mantine `Timeline` with the 7 steps and the 2 notes.
-  - **Demo accounts:** admin, author, reviewer and conference, password `test123`, with `CopyButton`s, plus the existing notes.
+  - **Demo accounts:** admin, author, reviewer and conference, password `1234`, with `CopyButton`s, plus the existing notes.
   - **What's new and Coming next:** two cards side by side. They replace the `NewChangeBox` side tab and react-modal.
   - The light/dark toggle sits in the top right.
 - **Login (`/login`):** keeps the split layout (photo left, hidden on mobile; form right). `TextInput` and `PasswordInput`, errors shown in a red `Alert`, a loading submit button, and a link back to `/`.

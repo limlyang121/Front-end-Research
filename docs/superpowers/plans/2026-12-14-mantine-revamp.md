@@ -1192,7 +1192,7 @@ export function AppLayout() {
           <Text size="xs" c="dimmed">
             Created by <Anchor href="mailto:limlyang121@outlook.com" size="xs">Edy Kelvianto</Anchor>
           </Text>
-          <Text size="xs" c="dimmed">Contact: +6592777067 / +6285356231234</Text>
+          <Text size="xs" c="dimmed">Contact: +6285356231234</Text>
         </AppShell.Section>
       </AppShell.Navbar>
 
@@ -1553,7 +1553,7 @@ test('the landing page renders the demo accounts and a way into the app', () => 
   - `demoAccountNotes`: the 3 notes.
   - `changeLog`: the 7 items moved from `NewChangeBox.jsx`.
   - `demoAccounts`: `[{ username: 'admin', role: 'Admin' }, { username: 'author', role: 'Author' }, { username: 'reviewer', role: 'Reviewer' }, { username: 'conference', role: 'Conference Chair' }]`.
-  - `DEMO_PASSWORD = 'test123'`.
+  - `DEMO_PASSWORD = '1234'`.
   - `profileLinks`: LinkedIn and GitHub URLs from `MyInfoBox.jsx`.
   - `codeLinks`: the React and Spring repo URLs.
 
@@ -1565,13 +1565,13 @@ test('the landing page renders the demo accounts and a way into the app', () => 
      - `Title order={1}` "Research Conference" and a `Text size="xl" c="dimmed"`: "A paper submission, bidding and review system — authors submit, reviewers bid and review, the conference chair decides."
      - `Group`: `Button size="lg"` "Try the demo" (`TbRocket`) → `/login`, plus `Button variant="default"` for each of the two code repos (`TbBrandGithub`, `component="a" target="_blank" rel="noreferrer noopener"`).
   3. **"Demo accounts" card:**
-     - A Mantine `Table` with Username (monospace), Password `test123`, Role. Each username cell has a `CopyButton` (`ActionIcon` `TbCopy` / `TbCheck`, with a `Tooltip` reading "Copied"/"Copy").
+     - A Mantine `Table` with Username (monospace), Password `1234`, Role. Each username cell has a `CopyButton` (`ActionIcon` `TbCopy` / `TbCheck`, with a `Tooltip` reading "Copied"/"Copy").
      - Then a `List` of `demoAccountNotes`.
   4. **"How it works" card:** `<Timeline active={howItWorks.length} bulletSize={24} lineWidth={2}>` with one `Timeline.Item` per step (`title={\`Step ${i + 1}\`}`, body text = the step). Below it, an `Alert variant="light" icon={<TbInfoCircle/>} title="Notes"` containing a `List` of `howItWorksNotes`.
   5. **`SimpleGrid cols={{ base: 1, md: 2 }}`:** a "What's new" card (`TbSparkles`, `List` of `changeLog`) and a "Coming next" card (`TbCalendar`, numbered `List type="ordered"` of `nextUpdate`).
   6. **Footer:**
      - `Divider`.
-     - "Created by" `Anchor href="mailto:limlyang121@outlook.com"` "Edy Kelvianto", plus "Contact: +6592777067 / +6285356231234".
+     - "Created by" `Anchor href="mailto:limlyang121@outlook.com"` "Edy Kelvianto", plus "Contact: +6285356231234".
      - LinkedIn (`TbBrandLinkedin`) and GitHub (`TbBrandGithub`) `ActionIcon` links.
 
   Everything uses theme colours only, so dark mode works.
