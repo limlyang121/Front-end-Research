@@ -217,7 +217,7 @@ const LandingPage = () => (
               </Anchor>
             </Text>
             <Text size="sm" c="dimmed">
-              Contact: +6592777067 / +6285356231234
+              Contact: +6285356231234
             </Text>
           </Stack>
           <Group gap="xs">

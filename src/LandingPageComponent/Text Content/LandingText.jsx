@@ -26,7 +26,7 @@ export const howItWorksNotes = [
 
 export const demoAccountNotes = [
   "User above can't be modified (Update, Delete, Reset password)",
-  "All Password for existing account is 'test123' (can check in PostgreSQL which account is premade)",
+  "All Password for existing account is '1234' (can check in PostgreSQL which account is premade)",
   'the username can be checked with Admin - User Account',
 ];
 
@@ -40,7 +40,7 @@ export const changeLog = [
   'Backlog implemented',
 ];
 
-export const DEMO_PASSWORD = 'test123';
+export const DEMO_PASSWORD = '1234';
 
 export const demoAccounts = [
   { username: 'admin', role: 'Admin' },
