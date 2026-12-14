@@ -2,6 +2,14 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+## Backend address
+
+The app sends every request to the backend address in `REACT_APP_API_URL`. Copy `.env.example` to `.env` and set it there (git ignores `.env`), then restart `npm start` or rebuild:
+
+```
+REACT_APP_API_URL=http://localhost:8080/api
+```
+
 ## Available Scripts
 
 In the project directory, you can run:
