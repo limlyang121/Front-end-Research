@@ -1,31 +1,29 @@
-import React from "react";
-import { Button } from 'reactstrap';
-import { dateFormat, fullName } from "../../General/GeneralFunction";
+import React from 'react';
+import { Badge, Button, Table, Text } from '@mantine/core';
+import { TbLock } from 'react-icons/tb';
+import { dateFormat, fullName } from '../../General/GeneralFunction';
 
-
+// Rows for papers whose bidding is still open.
 export default function PaperData({ paperList, closeBidding }) {
-    return (
-        <>
-            {Array.isArray(paperList)  && paperList.length > 0 ? (
-                paperList.map((paper) => {
-                    return (
-                        <tr key={paper.paperID}>
-                            <td style={{ whiteSpace: "nowrap" }} > {paper.paperInfo.title}  </td>
-                            <td style={{ whiteSpace: "nowrap" }} > {dateFormat(paper.paperInfo.upload)}  </td>
-                            <td style={{ whiteSpace: "nowrap" }} > {fullName(paper)}  </td>
-                            <td style={{ whiteSpace: "nowrap", textAlign: "center" }} > {paper.reviewedTimes}  </td>
-                            <td>
-                                <Button color='primary' onClick={async () => closeBidding(paper.paperID)}  > Close Bidding</Button>
-                            </td>
-                        </tr>
-                    )
-                })
-            ) : (
-                <tr>
-                    <td colSpan="5" style={{textAlign: "center"}}> <h4> No Paper </h4>  </td>
-                </tr>
-            )}
-        </>
-    )
-
+  return paperList.map((paper) => (
+    <Table.Tr key={paper.paperID}>
+      <Table.Td>
+        <Text fw={600} size="sm">
+          {paper.paperInfo.title}
+        </Text>
+      </Table.Td>
+      <Table.Td style={{ whiteSpace: 'nowrap' }}>{dateFormat(paper.paperInfo.upload)}</Table.Td>
+      <Table.Td>{fullName(paper)}</Table.Td>
+      <Table.Td ta="center">
+        <Badge variant="light" color="gray">
+          {paper.reviewedTimes}
+        </Badge>
+      </Table.Td>
+      <Table.Td>
+        <Button size="xs" variant="light" leftSection={<TbLock size={14} />} onClick={() => closeBidding(paper)}>
+          Close bidding
+        </Button>
+      </Table.Td>
+    </Table.Tr>
+  ));
 }

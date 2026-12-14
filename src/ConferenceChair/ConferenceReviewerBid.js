@@ -1,238 +1,145 @@
-// @flow strict
-
 import * as React from 'react';
-import { Button, ButtonGroup, Container, Table } from 'reactstrap';
+import { Button, Group, Paper, SegmentedControl, Table, Text } from '@mantine/core';
+import { TbCheck, TbRestore, TbX } from 'react-icons/tb';
 import { AcceptBidAPI, cancelBidAPI, fetchPendingBidsAPI, RejectBidAPI } from './Axios';
+import { PageHeader } from '../components/PageHeader';
+import { LoadingState } from '../components/LoadingState';
+import { EmptyState } from '../components/EmptyState';
+import { confirmAction, notifySuccess } from '../components/feedback';
 
-import { FaCheck, FaRegTimesCircle } from 'react-icons/fa';
-import { MdRestore } from 'react-icons/md';
-import { NoDataToDisplay } from '../General/GeneralDisplay';
-import { Loader } from '@mantine/core';
-import Swal from 'sweetalert2';
-
+const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 function ConferenceReviewerBid() {
+  const [bids, setBids] = React.useState([]);
+  const [status, setStatus] = React.useState('Pending');
+  const [sort, setSort] = React.useState('id');
+  const [loading, setLoading] = React.useState(true);
 
-
-    const [bids, setBids] = React.useState([])
-    const [status, setStatus] = React.useState("Pending")
-    const [sort, setSort] = React.useState("id")
-    const [loading, setLoading] = React.useState(true);
-
-    const changeBidsStatus = React.useCallback((stat) => {
-        setStatus(stat)
-    }, [setStatus])
-
-
-    React.useEffect(() => {
-        const fetchBidsByStatus = async (stat) => {
-            let response = await fetchPendingBidsAPI(stat);
-            setBids(response)
-            setLoading(false)
-        }
-
-        setLoading(true)
-
-        fetchBidsByStatus(status);
-
-    }, [status, changeBidsStatus])
-
-    const fullNameBid = (bid) => {
-        return bid.reviewer.userdetails.firstName + " " + bid.reviewer.userdetails.lastName;
-    }
-
-    const fullNamePaper = (bid) => {
-        return bid.paper.paperInfo.authorID.firstName + " " + bid.paper.paperInfo.authorID.lastName;
-    }
-
-    const CancelAcceptRejectPaper = async (bid, stat) => {
-        let config = {
-            title: `Are you sure you want to ${stat.toLowerCase()}?`,
-            confirmButtonColor: '#3085d6', // Default blue
-            confirmButtonText: `Yes, ${stat.toLowerCase()} it!`
-        };
-
-        if (stat === "Accept") {
-            config.confirmButtonColor = '#28a745'; // Green
-        } else if (stat === "Reject" || stat === "Cancel") {
-            config.confirmButtonColor = '#d33'; // Red
-        }
-
-        Swal.fire({
-            title: config.title,
-            text: "This action will update the paper's bidding state.",
-            icon: stat === "Accept" ? 'question' : 'warning',
-            showCancelButton: true,
-            confirmButtonColor: config.confirmButtonColor,
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: config.confirmButtonText,
-            showLoaderOnConfirm: true,
-            preConfirm: async () => {
-                // 3. Run the correct API based on the 'stat' parameter inside the loader
-                try {
-                    let response;
-                    if (stat === "Accept") {
-                        response = await AcceptBidAPI(bid.bidID);
-                    } else if (stat === "Reject") {
-                        response = await RejectBidAPI(bid.bidID);
-                    } else {
-                        response = await cancelBidAPI(bid.bidID);
-                    }
-                    return response; // Pass API string response forward
-                } catch (error) {
-                    Swal.showValidationMessage(`Action failed: ${error}`);
-                }
-            },
-            allowOutsideClick: () => !Swal.isLoading()
-        }).then((result) => {
-            // 4. Once the dynamic API completes successfully
-            if (result.isConfirmed) {
-                Swal.fire({
-                    title: 'Success!',
-                    text: result.value, // Shows your API string response
-                    icon: 'success'
-                });
-
-                // 5. Filter the local React state array and re-render
-                let updatedBids = [...bids].filter(i => i.bidID !== bid.bidID);
-                setBids(updatedBids);
-            }
-        });
+  React.useEffect(() => {
+    const fetchBidsByStatus = async () => {
+      setBids(await fetchPendingBidsAPI(status));
+      setLoading(false);
     };
+    setLoading(true);
+    fetchBidsByStatus();
+  }, [status]);
 
-    const BidActionSwitch = (bid) => {
-        let showAction;
-        switch (status) {
-            case "Pending":
-                showAction = pendingAction(bid);
-                break;
-            case "Completed":
-                break;
-            default:
-                showAction = AcceptRejectAction(bid);
-                break;
+  // "Date" sorts by bid ID (the order bids were made), as before.
+  const sortedBids = React.useMemo(
+    () =>
+      [...bids].sort((a, b) =>
+        sort === 'title' ? compare(a.paper.paperInfo.title, b.paper.paperInfo.title) : compare(a.bidID, b.bidID)
+      ),
+    [bids, sort]
+  );
 
-        }
-        return showAction
+  const fullNameBid = (bid) => bid.reviewer.userdetails.firstName + ' ' + bid.reviewer.userdetails.lastName;
+  const fullNamePaper = (bid) => bid.paper.paperInfo.authorID.firstName + ' ' + bid.paper.paperInfo.authorID.lastName;
+
+  const ACTIONS = {
+    Accept: { title: 'Accept this bid?', label: 'Accept', color: 'green', api: AcceptBidAPI },
+    Reject: { title: 'Reject this bid?', label: 'Reject', color: 'red', api: RejectBidAPI },
+    Pending: { title: 'Move this bid back to pending?', label: 'Move to pending', color: 'brand', api: cancelBidAPI },
+  };
+
+  const updateBid = (bid, action) => {
+    const config = ACTIONS[action];
+    confirmAction({
+      title: config.title,
+      message: `${fullNameBid(bid)} → "${bid.paper.paperInfo.title}". This updates the paper's bidding state.`,
+      confirmLabel: config.label,
+      color: config.color,
+      onConfirm: async () => {
+        notifySuccess(await config.api(bid.bidID));
+        setBids((prev) => prev.filter((i) => i.bidID !== bid.bidID));
+      },
+    });
+  };
+
+  const renderActions = (bid) => {
+    if (status === 'Pending') {
+      return (
+        <Group gap="xs" wrap="nowrap">
+          <Button size="xs" variant="light" color="green" leftSection={<TbCheck size={14} />} onClick={() => updateBid(bid, 'Accept')}>
+            Accept
+          </Button>
+          <Button size="xs" variant="light" color="red" leftSection={<TbX size={14} />} onClick={() => updateBid(bid, 'Reject')}>
+            Reject
+          </Button>
+        </Group>
+      );
     }
-
-    const sortListByID = () => {
-        const sorted = [...bids].sort((a, b) => {
-            if (a.bidID < b.bidID) {
-                return -1;
-            }
-            if (a.bidID > b.bidID) {
-                return 1;
-            }
-            return 0;
-        });
-        setSort("id")
-        setBids(sorted);
-    }
-
-    const sortListByTitle = () => {
-        const sorted = [...bids].sort((a, b) => {
-            if (a.paper.paperInfo.title < b.paper.paperInfo.title) {
-                return -1;
-            }
-            if (a.paper.paperInfo.title > b.paper.paperInfo.title) {
-                return 1;
-            }
-            return 0;
-        });
-
-        setSort("title")
-        setBids(sorted);
-    }
-
-
-    const pendingAction = (bid) => {
-        return (
-            <ButtonGroup>
-                <Button size="sm" color="primary" onClick={async () => CancelAcceptRejectPaper(bid, "Accept")} ><FaCheck /></Button>
-                <Button size="sm" color="warning" onClick={async () => CancelAcceptRejectPaper(bid, "Reject")} ><FaRegTimesCircle />  </Button>
-            </ButtonGroup>
-        )
-    }
-
-    const AcceptRejectAction = (bid) => {
-        return (
-            <ButtonGroup>
-                <Button size="sm" color="primary" onClick={async () => CancelAcceptRejectPaper(bid, "Pending")} > <MdRestore /></Button>
-            </ButtonGroup>
-        )
-    }
-
-    const bidsList = bids.map(bid => {
-        return (
-            <tr key={bid.bidID}>
-                <td style={{ whiteSpace: 'nowrap' }}>{fullNamePaper(bid)}</td>
-                <td style={{ whiteSpace: 'nowrap' }}>{fullNameBid(bid)}</td>
-                <td style={{ whiteSpace: 'nowrap' }}>{bid.paper.paperInfo.title}</td>
-                <td>
-                    {BidActionSwitch(bid)}
-                </td>
-            </tr>
-        )
-    })
-
     return (
-        <div>
-            <Container fluid className='full-height-container'>
-                <h3>Reviewer Bid</h3>
-
-
-                {loading ? (
-                    <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <Loader />
-                    </div>
-                ) : (
-                    <div>
-                        <ButtonGroup style={{ gap: "10px" }}>
-                            <Button color='secondary' onClick={() => changeBidsStatus("Pending")} >Show Pending</Button>
-                            <Button color='success' onClick={() => changeBidsStatus("Accept")}>Show Accept</Button>
-                            <Button color='danger' onClick={() => changeBidsStatus("Reject")}>Show Reject</Button>
-                        </ButtonGroup>
-
-                        
-                        {bidsList.length === 0 && <NoDataToDisplay />}
-
-                        {bidsList.length !== 0 && (
-                            <div>
-                                <br />
-                                <label style={{ marginRight: "10px" }}>
-                                    <input type="radio" onClick={() => sortListByID()} checked={sort === "id"} />
-                                    Sort by Date
-                                </label>
-
-                                <label>
-                                    <input type="radio" onClick={() => sortListByTitle()} checked={sort === "title"} />
-                                    Sort by Title
-                                </label>
-
-
-                                <Table striped bordered hover className="mt-4">
-                                    <thead>
-                                        <tr>
-                                            <th width="20%">Author Name</th>
-                                            <th width="20%">Reviewe Name</th>
-                                            <th width="20%">Title</th>
-                                            <th >Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {bidsList}
-                                    </tbody>
-                                </Table>
-                            </div>
-                        )}
-
-                    </div>
-                )}
-
-            </Container>
-        </div>
+      <Button size="xs" variant="light" leftSection={<TbRestore size={14} />} onClick={() => updateBid(bid, 'Pending')}>
+        Move to pending
+      </Button>
     );
-};
+  };
+
+  const rows = sortedBids.map((bid) => (
+    <Table.Tr key={bid.bidID}>
+      <Table.Td>{fullNamePaper(bid)}</Table.Td>
+      <Table.Td>{fullNameBid(bid)}</Table.Td>
+      <Table.Td>
+        <Text fw={600} size="sm">
+          {bid.paper.paperInfo.title}
+        </Text>
+      </Table.Td>
+      <Table.Td>{renderActions(bid)}</Table.Td>
+    </Table.Tr>
+  ));
+
+  return (
+    <>
+      <PageHeader title="Reviewer Bid" description="Decide which reviewers get to review which papers." />
+      <Group justify="space-between" mb="md" gap="sm">
+        <SegmentedControl
+          value={status}
+          onChange={setStatus}
+          data={[
+            { label: 'Pending', value: 'Pending' },
+            { label: 'Accepted', value: 'Accept' },
+            { label: 'Rejected', value: 'Reject' },
+          ]}
+        />
+        <Group gap="xs">
+          <Text size="sm" c="dimmed">
+            Sort by
+          </Text>
+          <SegmentedControl
+            size="xs"
+            value={sort}
+            onChange={setSort}
+            data={[
+              { label: 'Date', value: 'id' },
+              { label: 'Title', value: 'title' },
+            ]}
+          />
+        </Group>
+      </Group>
+      {loading ? (
+        <LoadingState />
+      ) : bids.length === 0 ? (
+        <EmptyState message="No bids here" />
+      ) : (
+        <Paper withBorder radius="md">
+          <Table.ScrollContainer minWidth={720}>
+            <Table striped highlightOnHover verticalSpacing="sm">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Author</Table.Th>
+                  <Table.Th>Reviewer</Table.Th>
+                  <Table.Th>Title</Table.Th>
+                  <Table.Th>Actions</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>{rows}</Table.Tbody>
+            </Table>
+          </Table.ScrollContainer>
+        </Paper>
+      )}
+    </>
+  );
+}
 
 export default ConferenceReviewerBid;

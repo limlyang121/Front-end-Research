@@ -1,126 +1,120 @@
 import * as React from 'react';
-import { Button, Container, Table } from 'reactstrap';
-import { fetchAllBidsByPaperIDAPI } from './Axios';
 import { Link, useParams } from 'react-router-dom';
+import { Button, Group, Paper, Table, Tooltip } from '@mantine/core';
+import { TbArrowBackUp, TbGavel } from 'react-icons/tb';
+import { fetchAllBidsByPaperIDAPI } from './Axios';
 import { deleteFromBidAPI } from '../Reviewer/Axios';
 import { dateFormat, fullNameDetails } from '../General/GeneralFunction';
-import { Loader } from '@mantine/core';
-import Swal from 'sweetalert2';
-
+import { PageHeader } from '../components/PageHeader';
+import { LoadingState } from '../components/LoadingState';
+import { EmptyState } from '../components/EmptyState';
+import { StatusBadge } from '../components/StatusBadge';
+import { confirmAction, notifySuccess } from '../components/feedback';
 
 function ConferenceCheckReviewerBidProcess() {
-    const [bidList, setBidsList] = React.useState([]);
-    const { id } = useParams()
-    const [loading, setLoading] = React.useState(true);
+  const [bidList, setBidsList] = React.useState([]);
+  const { id } = useParams();
+  const [loading, setLoading] = React.useState(true);
 
-    React.useEffect(() => {
-        const fetchAllBidsByPaperID = async (id) => {
-            let response = await fetchAllBidsByPaperIDAPI(id);
-            setBidsList(response);
-            setLoading(false)
-        }
-
-        setLoading(true)
-
-        fetchAllBidsByPaperID(id);
-    }, [id])
-
-    const deleteBid = async (bidID) => {
-        Swal.fire({
-            title: 'Delete this Bid?',
-            text: "This action cannot be undone.",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33', // Red for delete
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            showLoaderOnConfirm: true, // 2. Enable the loading spinner
-            preConfirm: async () => {
-                // 3. Handle the API call inside the loader
-                try {
-                    const response = await deleteFromBidAPI(bidID);
-                    return response; // Pass the response to the next block
-                } catch (error) {
-                    Swal.showValidationMessage(`Delete failed: ${error}`);
-                }
-            },
-            allowOutsideClick: () => !Swal.isLoading()
-        }).then((result) => {
-            // 4. This runs after the API completes successfully
-            if (result.isConfirmed) {
-                Swal.fire({
-                    title: 'Deleted!',
-                    text: result.value, // Your API string response text
-                    icon: 'success'
-                });
-
-                // 5. Update your local state array to remove the deleted item
-                let updatedBids = [...bidList].filter(i => i.bidID !== bidID);
-                setBidsList(updatedBids);
-            }
-        });
+  React.useEffect(() => {
+    const fetchAllBidsByPaperID = async () => {
+      setBidsList(await fetchAllBidsByPaperIDAPI(id));
+      setLoading(false);
     };
+    setLoading(true);
+    fetchAllBidsByPaperID();
+  }, [id]);
 
-    return (
-        <div>
-            <Container fluid className='full-height-container'>
+  const deleteBid = (bid) =>
+    confirmAction({
+      title: 'Remove this bid?',
+      message: `${fullNameDetails(bid.reviewer.userdetails)} will no longer review this paper. This cannot be undone.`,
+      confirmLabel: 'Remove bid',
+      color: 'red',
+      onConfirm: async () => {
+        notifySuccess(await deleteFromBidAPI(bid.bidID));
+        setBidsList((prev) => prev.filter((i) => i.bidID !== bid.bidID));
+      },
+    });
 
-                <br />
+  const allComplete = bidList.every((item) => item.status === 'Complete');
 
-                <h3>Bid Status </h3>
+  const rows = bidList.map((bid) => (
+    <Table.Tr key={bid.bidID}>
+      <Table.Td>{fullNameDetails(bid.reviewer.userdetails)}</Table.Td>
+      <Table.Td style={{ whiteSpace: 'nowrap' }}>{dateFormat(bid.paper.paperInfo.upload)}</Table.Td>
+      <Table.Td style={{ whiteSpace: 'nowrap' }}>{dateFormat(bid.bidDate)}</Table.Td>
+      <Table.Td>
+        <StatusBadge status={bid.status} />
+      </Table.Td>
+      <Table.Td>
+        {bid.status === 'Complete' ? (
+          <Tooltip label="Review already completed">
+            <span>
+              <Button size="xs" variant="light" color="red" leftSection={<TbArrowBackUp size={14} />} disabled>
+                Unbid
+              </Button>
+            </span>
+          </Tooltip>
+        ) : (
+          <Button size="xs" variant="light" color="red" leftSection={<TbArrowBackUp size={14} />} onClick={() => deleteBid(bid)}>
+            Unbid
+          </Button>
+        )}
+      </Table.Td>
+    </Table.Tr>
+  ));
 
-                {loading ? (
-                    <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <Loader />
-                    </div>
-                ) : (
-                    <div>
-                        <Table striped bordered hover className="mt-4">
-                            <thead>
-                                <tr>
-                                    <th style={{ width: "20%" }} > Reviewer Name </th>
-                                    <th style={{ width: "20%" }} > Paper Upload Date </th>
-                                    <th style={{ width: "20%" }} > Bid Date </th>
-                                    <th style={{ width: "20%" }} > Status </th>
-                                    <th >Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {bidList.map((bid) => {
-                                    return (
-                                        <tr key={bid.bidID}>
-                                            <td> {fullNameDetails(bid.reviewer.userdetails)}</td>
-                                            <td> {dateFormat(bid.paper.paperInfo.upload)} </td>
-                                            <td> {dateFormat(bid.bidDate)} </td>
-                                            {bid.status === "Complete" ? (
-                                                <React.Fragment>
-                                                    <td style={{ color: "green" }} > {bid.status} </td>
-                                                    <td> <Button color='secondary' disabled> Unbid </Button>  </td>
-                                                </React.Fragment>
-                                            ) : (
-                                                <React.Fragment>
-                                                    <td style={{ color: "red" }}> {bid.status} </td>
-                                                    <td> <Button color='warning' onClick={async () => deleteBid(bid.bidID)}> Unbid </Button>  </td>
-                                                </React.Fragment>
-                                            )}
-                                        </tr>
-                                    )
-                                })}
-                            </tbody>
+  const decideButton = (
+    <Button leftSection={<TbGavel size={16} />} component={Link} to={`/conference/papers/${id}/reviews/Ready`} disabled={!allComplete}>
+      Accept/Reject
+    </Button>
+  );
 
-                        </Table>
-                        {bidList.every(item => item.status === "Complete")
-                            ? <Button color='primary' tag={Link} to={`/conference/papers/` + id + `/reviews/Ready`} > Accept/Reject </Button>
-                            : <Button color='secondary' disabled > Accept/Reject </Button>
-                        }
-
-                    </div>
-
-                )}
-
-            </Container>
-        </div>
-    );
-};
+  return (
+    <>
+      <PageHeader
+        title="Bid Status"
+        description="Reviewers allocated to this paper and their progress."
+        actions={
+          allComplete ? (
+            decideButton
+          ) : (
+            <Tooltip label="All reviews must be complete first">
+              <span>{decideButton}</span>
+            </Tooltip>
+          )
+        }
+      />
+      {loading ? (
+        <LoadingState />
+      ) : bidList.length === 0 ? (
+        <EmptyState message="No bids for this paper" />
+      ) : (
+        <Paper withBorder radius="md">
+          <Table.ScrollContainer minWidth={720}>
+            <Table striped highlightOnHover verticalSpacing="sm">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Reviewer</Table.Th>
+                  <Table.Th>Paper uploaded</Table.Th>
+                  <Table.Th>Bid date</Table.Th>
+                  <Table.Th>Status</Table.Th>
+                  <Table.Th>Action</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>{rows}</Table.Tbody>
+            </Table>
+          </Table.ScrollContainer>
+        </Paper>
+      )}
+      <Group mt="md">
+        <Button variant="default" component={Link} to="/conference/papers/ready">
+          Back to Publication
+        </Button>
+      </Group>
+    </>
+  );
+}
 
 export default ConferenceCheckReviewerBidProcess;

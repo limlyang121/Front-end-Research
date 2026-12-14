@@ -1,67 +1,47 @@
-// @flow strict
-
 import * as React from 'react';
-import { fetchAllReviewsByPaperIDAPI } from './Axios';
 import { useNavigate, useParams } from 'react-router-dom';
+import { fetchAllReviewsByPaperIDAPI } from './Axios';
 import AllReviewsForSpecifiedPaper from './Component/AllReviewsForSpecifiedPaper';
-import { Container } from 'reactstrap';
-import { Loader } from '@mantine/core';
+import { PageHeader } from '../components/PageHeader';
+import { LoadingState } from '../components/LoadingState';
+import { notifyError } from '../components/feedback';
+
+const VALID_STATUSES = ['Ready', 'Complete'];
 
 function ConferenceAllReviewerReviews() {
-    const navigate = useNavigate();
-    const [paperList, SetPapersList] = React.useState([]);
-    const [paperStatus, SetPaperStatus] = React.useState("");
-    const { status } = useParams();
-    const { id } = useParams();
-    const [loading, setLoading] = React.useState(true);
+  const navigate = useNavigate();
+  const [paperList, setPapersList] = React.useState([]);
+  const { id, status } = useParams();
+  const [loading, setLoading] = React.useState(true);
 
-    React.useEffect(() => {
-        const fetchAllReviewsByPaperID = async (id) => {
-            let response = await fetchAllReviewsByPaperIDAPI(parseInt(id));
-            SetPapersList(response);
-            setLoading(false)
-        }
+  React.useEffect(() => {
+    // Only "Ready" and "Complete" are valid, so a hand-edited URL can't fetch other data.
+    if (!VALID_STATUSES.includes(status)) {
+      notifyError('Invalid page address');
+      navigate(-1);
+      return;
+    }
+    const fetchAllReviewsByPaperID = async () => {
+      setPapersList(await fetchAllReviewsByPaperIDAPI(parseInt(id)));
+      setLoading(false);
+    };
+    setLoading(true);
+    fetchAllReviewsByPaperID();
+  }, [id, status, navigate]);
 
-        //The Set Paper status is to prevent Eve to get any data from modify Parameter
-        if (status === "Ready") {
-            SetPaperStatus("Ready");
-        } else if (status === "Complete") {
-            SetPaperStatus("Complete")
-        }
-        else {
-            alert("illegal Modify of parameters")
-            navigate(-1);
-            return null;
-        }
-
-        setLoading(true)
-
-        fetchAllReviewsByPaperID(id);
-
-    }, [id, status, navigate])
-
-    return (
-        <div>
-            <Container fluid className='full-height-container'>
-
-                <br />
-
-                {loading ? (
-                    <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <Loader />
-                    </div>
-                ) : (
-                    <div>
-                        <AllReviewsForSpecifiedPaper reviewList={paperList} paperID={id} status={paperStatus} />
-
-                    </div>
-
-                )}
-
-            </Container>
-
-        </div>
-    );
-};
+  return (
+    <>
+      <PageHeader
+        title="Paper Reviews"
+        description={status === 'Ready' ? 'Read the reviews, then accept or reject the paper.' : 'Reviews for a paper that has been decided.'}
+      />
+      {loading ? (
+        <LoadingState variant="page" />
+      ) : (
+        <AllReviewsForSpecifiedPaper reviewList={paperList} paperID={id} status={VALID_STATUSES.includes(status) ? status : 'Unknown'} />
+      )}
+    </>
+  );
+}
 
 export default ConferenceAllReviewerReviews;
