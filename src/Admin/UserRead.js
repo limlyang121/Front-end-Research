@@ -1,21 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button, Collapse, Group, Paper, PasswordInput, SimpleGrid, Stack, Text } from '@mantine/core';
+import { Button, Collapse, Group, Paper, PasswordInput, SimpleGrid, Stack } from '@mantine/core';
 import { TbKey } from 'react-icons/tb';
 import { getUserByID, resetPasswordAPI } from './adminAxios';
 import { displayErrorMessage } from '../General/GeneralFunction';
 import { PageHeader } from '../components/PageHeader';
 import { LoadingState } from '../components/LoadingState';
+import { DetailItem } from '../components/DetailItem';
 import { notifySuccess } from '../components/feedback';
-
-export const DetailItem = ({ label, children }) => (
-  <Stack gap={2}>
-    <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
-      {label}
-    </Text>
-    <Text>{children || '—'}</Text>
-  </Stack>
-);
 
 const UserRead = () => {
   const { id } = useParams();

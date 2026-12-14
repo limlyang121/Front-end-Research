@@ -1,168 +1,132 @@
-// @flow strict
-
 import * as React from 'react';
-import { getMyPublishPapersAPI, getMyTotalPublishPapersAPI } from './Axios';
 import { Link } from 'react-router-dom';
-import { Button, ButtonGroup, Container, Input, Label, Table } from 'reactstrap';
-import { dateFormat, downloadFile } from '../General/GeneralFunction';
-import { NoDataToDisplay } from '../General/GeneralDisplay';
-import { fullNameDetails } from '../General/GeneralFunction';
-import { Loader } from '@mantine/core';
+import { Button, Group, Paper, SegmentedControl, Select, Table, Text } from '@mantine/core';
+import { TbDownload, TbStar } from 'react-icons/tb';
+import { getMyPublishPapersAPI, getMyTotalPublishPapersAPI } from './Axios';
+import { dateFormat, downloadFile, fullNameDetails } from '../General/GeneralFunction';
+import { PageHeader } from '../components/PageHeader';
+import { LoadingState } from '../components/LoadingState';
+import { EmptyState } from '../components/EmptyState';
+import { TablePagination } from '../components/TablePagination';
+import { StatusBadge } from '../components/StatusBadge';
+
+const DATE_OPTIONS = [
+  { value: '0', label: 'Any time' },
+  { value: '30', label: 'Last month' },
+  { value: '90', label: 'Last 3 months' },
+  { value: '365', label: 'Last year' },
+];
 
 function PaperPublishList() {
+  const [myPapers, setPapers] = React.useState([]);
+  const [status, setStatus] = React.useState('All');
+  const [dateLimit, setDateLimit] = React.useState(0);
+  const [loading, setLoading] = React.useState(true);
+  const [totalpapers, setTotalPapers] = React.useState(0);
+  const [currentPage, setCurrentPage] = React.useState(1);
 
-    const [myPapers, setPapers] = React.useState([])
-    const [status, setStatus] = React.useState("All");
-    const [dateLimit, setDateLimit] = React.useState(0);
-    const [loading, setLoading] = React.useState(true);
-    const [totalpapers, setTotalPapers] = React.useState(0)
-    const [currentPage, setCurrentPage] = React.useState (1)
+  React.useEffect(() => {
+    const fetchData = async () => setTotalPapers(await getMyTotalPublishPapersAPI());
+    fetchData();
+  }, []);
 
-    const changeDateLimit = (num) => {
-        setDateLimit(parseInt(num))
-    }
+  React.useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      setPapers(await getMyPublishPapersAPI(currentPage));
+      setLoading(false);
+    };
+    fetchData();
+  }, [currentPage]);
 
-    React.useEffect(() => {
-        const fetchData = async () => {
-            let response = await getMyTotalPublishPapersAPI()
-            setTotalPapers (response)
-        }
+  const getDayDifferent = (paper) => {
+    const diffTime = Math.abs(new Date() - new Date(paper.paperInfo.upload).getTime());
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  };
 
-        fetchData();
+  // Same filters as before, applied to the current page; rows that don't match are left out.
+  const visiblePapers = myPapers.filter(
+    (paper) => (getDayDifferent(paper) <= dateLimit || dateLimit === 0) && (paper.status === status || status === 'All')
+  );
 
+  const rows = visiblePapers.map((paper) => (
+    <Table.Tr key={paper.paperID}>
+      <Table.Td>
+        <Text fw={600} size="sm">
+          {paper.paperInfo.title}
+        </Text>
+      </Table.Td>
+      <Table.Td>{fullNameDetails(paper.paperInfo.authorID)}</Table.Td>
+      <Table.Td style={{ whiteSpace: 'nowrap' }}>{dateFormat(paper.paperInfo.upload)}</Table.Td>
+      <Table.Td>
+        <StatusBadge status={paper.status} />
+      </Table.Td>
+      <Table.Td>
+        <Group gap="xs" wrap="nowrap">
+          <Button size="xs" variant="light" leftSection={<TbStar size={14} />} component={Link} to={`/author/papers/${paper.paperID}/review`}>
+            Check review
+          </Button>
+          <Button size="xs" variant="light" leftSection={<TbDownload size={14} />} onClick={() => downloadFile(paper.paperID)}>
+            Download
+          </Button>
+        </Group>
+      </Table.Td>
+    </Table.Tr>
+  ));
 
-    }, [])
-
-    React.useEffect(() => {
-        const fetchData = async () => {
-            setLoading (true)
-            let response = await getMyPublishPapersAPI(currentPage)
-            setPapers(response)
-            setLoading (false)
-        }
-        fetchData()
-        
-
-    }, [currentPage])
-
-    const changeList = ((stat) => {
-        setStatus(stat)
-    })
-
-    const getDayDifferent = (paper) => {
-        const currentDate = new Date();
-
-        const diffTime = Math.abs(currentDate - new Date(paper.paperInfo.upload).getTime())
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        return (diffDays)
-    }
-
-    const pagination = (pageNumbers) => {
-        setCurrentPage (pageNumbers)
-    }
-
-
-
-    const myPapersData = myPapers.map(paper => {
-        return (
-            <tr key={paper.paperID}>
-                {(getDayDifferent(paper) <= dateLimit || dateLimit === 0) && (paper.status === status || status === "All") && (
-                    <>
-                        <td style={{ whiteSpace: "nowrap" }}> {paper.paperInfo.title} </td>
-                        <td style={{ whiteSpace: "nowrap" }}> {fullNameDetails(paper.paperInfo.authorID)} </td>
-                        <td style={{ whiteSpace: "nowrap" }}> {dateFormat(paper.paperInfo.upload)} </td>
-                        <td style={{ whiteSpace: "nowrap", color: paper.status === "Accept" ? "green" : "red" }}>
-                            {paper.status}
-                        </td>
-                        <td>
-                            <ButtonGroup style={{ gap: "10px" }}>
-                                <Button color='warning' tag={Link} to={`/author/papers/${paper.paperID}/review`} > Check Review </Button>
-                                <Button color='primary' onClick={async () => downloadFile(paper.paperID)} > Download Papers </Button>
-                                {/* <Button size="sm" color="primary" onClick={async () => downloadFile(paper.paperID)} >Download</Button> */}
-
-                            </ButtonGroup>
-                        </td>
-                    </>
-                )}
-            </tr>
-        )
-    })
-
-    const totalPages = Math.ceil(totalpapers / 5);
-    const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
-
-
-    return (
-        <div>
-            <Container fluid className='full-height-container'>
-
-                <h3 style={{ marginBottom: "20px", marginTop: "20px" }}> Publish Papers</h3>
-
-                {loading ? (
-                    <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <Loader />
-                    </div>
-                ) : (
-                    <div>
-                        <ButtonGroup style={{ gap: "10px", marginBottom: "10px" }}>
-                            <Button color='primary' onClick={() => changeList("All")}    > Show All</Button>
-                            <Button color='success' onClick={() => changeList("Accept")} > Show Accept</Button>
-                            <Button color='danger' onClick={() => changeList("Reject")} > Show Reject</Button>
-                        </ButtonGroup>
-
-                        {myPapers.length === 0 ? (<NoDataToDisplay />) : (
-                            <div>
-
-
-                                <br />
-                                <Label style={{ marginBottom: "10px" }} >  <h6> Filter </h6>  </Label>
-                                <Input type='select' value={dateLimit} onChange={(e) => changeDateLimit(e.target.value)}>
-                                    <option value={0}>Show All</option>
-                                    <option value={30}>Last Month</option>
-                                    <option value={90}>Last 3 Months</option>
-                                    <option value={365}>Last Year</option>
-                                </Input>
-
-                                <Table striped bordered hover className="mt-4">
-                                    <thead>
-                                        <tr>
-                                            <th>Paper Title </th>
-                                            <th>Author Name </th>
-                                            <th>Upload At </th>
-                                            <th>Status</th>
-                                            <th colSpan={4}>Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {myPapersData}
-                                    </tbody>
-                                </Table>
-
-
-                                <div>
-                                    <ButtonGroup>
-                                        {pageNumbers.map(number => (
-                                            <Button
-                                                key={number}
-                                                className='pagination-button'
-                                                color='primary'
-                                                onClick={() => pagination(number)}
-                                            >
-                                                {number}
-                                            </Button>
-                                        ))}
-                                    </ButtonGroup>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                )}
-
-
-
-            </Container>
-        </div>
-    );
-};
+  return (
+    <>
+      <PageHeader title="Publication" description="Your papers that have been accepted or rejected." />
+      <Group justify="space-between" align="flex-end" mb="md" gap="sm">
+        <SegmentedControl
+          value={status}
+          onChange={setStatus}
+          data={[
+            { label: 'All', value: 'All' },
+            { label: 'Accepted', value: 'Accept' },
+            { label: 'Rejected', value: 'Reject' },
+          ]}
+        />
+        <Select
+          label="Uploaded"
+          data={DATE_OPTIONS}
+          value={String(dateLimit)}
+          onChange={(value) => setDateLimit(parseInt(value))}
+          allowDeselect={false}
+          w={200}
+        />
+      </Group>
+      {loading ? (
+        <LoadingState />
+      ) : myPapers.length === 0 ? (
+        <EmptyState message="No published papers yet" />
+      ) : (
+        <>
+          {visiblePapers.length === 0 ? (
+            <EmptyState message="No papers match these filters" />
+          ) : (
+            <Paper withBorder radius="md">
+              <Table.ScrollContainer minWidth={760}>
+                <Table striped highlightOnHover verticalSpacing="sm">
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>Title</Table.Th>
+                      <Table.Th>Author</Table.Th>
+                      <Table.Th>Uploaded</Table.Th>
+                      <Table.Th>Status</Table.Th>
+                      <Table.Th>Actions</Table.Th>
+                    </Table.Tr>
+                  </Table.Thead>
+                  <Table.Tbody>{rows}</Table.Tbody>
+                </Table>
+              </Table.ScrollContainer>
+            </Paper>
+          )}
+          <TablePagination total={totalpapers} page={currentPage} onChange={setCurrentPage} />
+        </>
+      )}
+    </>
+  );
+}
 
 export default PaperPublishList;
