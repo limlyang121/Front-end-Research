@@ -1,99 +1,90 @@
-import React, { useState } from "react";
-import { useNavigate } from 'react-router-dom';
-import { LoginUser } from "./Axios/Axios";
-import { storeTokenData } from "./Axios/Axios";
-import { Loader } from '@mantine/core';
-
-
-import "./Login.css";
-import LoginSessionCheck from "./LoginSessionCheck";
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Alert,
+  Anchor,
+  BackgroundImage,
+  Button,
+  Center,
+  Group,
+  Paper,
+  PasswordInput,
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+  ThemeIcon,
+  Title,
+} from '@mantine/core';
+import { TbAlertCircle, TbBooks } from 'react-icons/tb';
+import { LoginUser, storeTokenData } from './Axios/Axios';
+import LoginSessionCheck from './LoginSessionCheck';
+import { getErrorMessage } from '../components/feedback';
 
 function Login() {
-  // React States
-  const [errorMessages, setErrorMessages] = useState("");
-  const [loading, setLoading] = useState(false)
+  const [errorMessages, setErrorMessages] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (event) => {
-    //Prevent page reload
     event.preventDefault();
-    setErrorMessages("")
-    setLoading(true)
+    setErrorMessages('');
+    setLoading(true);
 
-    const formData = new FormData(event.target)
-    const data = Object.fromEntries(formData.entries())
+    const formData = new FormData(event.target);
+    const data = Object.fromEntries(formData.entries());
     try {
-      let tokenData = await LoginUser(data)
-      storeTokenData(tokenData)
-      navigate("/home")
+      const tokenData = await LoginUser(data);
+      storeTokenData(tokenData);
+      navigate('/home');
     } catch (error) {
-      const errorMessage = error.response.data.message
-      setErrorMessages(errorMessage)
+      setErrorMessages(getErrorMessage(error, 'Unable to sign in. Please try again.'));
     } finally {
       setLoading(false);
     }
-
   };
-
-  const renderErrorMessage = () => {
-    return (
-      <div style={{paddingBottom:"10px", color:"red"}}>
-        {errorMessages}
-      </div>
-    );
-  };
-
-
 
   return (
-    <div className="App">
+    <SimpleGrid cols={{ base: 1, md: 2 }} spacing={0} mih="100vh">
       <LoginSessionCheck />
-      <div class="container-fluid ps-md-0">
-        <div class="row g-0">
-          <div class="d-none d-md-flex col-md-4 col-lg-6 bg-image"></div>
-          <div class="col-md-8 col-lg-6">
-            <div class="login d-flex align-items-center py-5">
-              <div class="container">
-                <div class="row">
-                  <div class="col-md-9 col-lg-8 mx-auto">
-                    <h3 class="login-heading mb-4">Welcome back!</h3>
-
-
-
-                    <form onSubmit={handleSubmit} >
-                      <div class="form-floating mb-3">
-                        <input type="username" className={"form-control"} id="floatingInput" name='username' placeholder="name@example.com" required />
-                        <label for="floatingInput">Username</label>
-                      </div>
-
-                      <div class="form-floating mb-3">
-                        <input type="password" className={"form-control"} id="floatingInput" name='password' placeholder="Password" required />
-                        <label for="floatingInput">Username</label>
-                      </div>
-
-                      {renderErrorMessage()}
-
-
-                      {loading ? (
-                        <div className="loadingStyle">
-                          <Loader />
-                        </div>
-                      ) : (
-                        <div class="d-grid">
-                          <button class="btn btn-lg btn-primary btn-login text-uppercase fw-bold mb-2" type="submit" value={"login"}>Sign in</button>
-                        </div>
-                      )}
-                    </form>
-
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
+      <BackgroundImage src="/img/loginimage.jpeg" visibleFrom="md" />
+      <Center p="md">
+        <Paper withBorder p="xl" radius="md" w="100%" maw={420}>
+          <Group gap="xs" mb="lg">
+            <ThemeIcon size="lg" radius="md">
+              <TbBooks size={20} />
+            </ThemeIcon>
+            <Text fw={700}>Research Conference</Text>
+          </Group>
+          <Title order={2}>Welcome back!</Title>
+          <Text c="dimmed" mb="lg">
+            Sign in to continue
+          </Text>
+          <form onSubmit={handleSubmit}>
+            <Stack gap="md">
+              <TextInput label="Username" name="username" required autoComplete="username" />
+              <PasswordInput label="Password" name="password" required autoComplete="current-password" />
+              {errorMessages && (
+                <Alert color="red" variant="light" icon={<TbAlertCircle />}>
+                  {errorMessages}
+                </Alert>
+              )}
+              <Button type="submit" fullWidth loading={loading}>
+                Sign in
+              </Button>
+            </Stack>
+          </form>
+          <Stack gap={2} mt="lg">
+            <Anchor component={Link} to="/" size="sm">
+              ← Back to the home page
+            </Anchor>
+            <Text size="xs" c="dimmed">
+              Demo accounts are listed there
+            </Text>
+          </Stack>
+        </Paper>
+      </Center>
+    </SimpleGrid>
   );
 }
 
