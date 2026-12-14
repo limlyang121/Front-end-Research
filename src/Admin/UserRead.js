@@ -1,135 +1,97 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Container, Form, FormGroup, Input, Label } from 'reactstrap';
-import { getUserByID, resetPasswordAPI } from './adminAxios';
 import { useNavigate, useParams } from 'react-router-dom';
+import { Button, Collapse, Group, Paper, PasswordInput, SimpleGrid, Stack, Text } from '@mantine/core';
+import { TbKey } from 'react-icons/tb';
+import { getUserByID, resetPasswordAPI } from './adminAxios';
 import { displayErrorMessage } from '../General/GeneralFunction';
-import { Loader } from '@mantine/core';
+import { PageHeader } from '../components/PageHeader';
+import { LoadingState } from '../components/LoadingState';
+import { notifySuccess } from '../components/feedback';
+
+export const DetailItem = ({ label, children }) => (
+  <Stack gap={2}>
+    <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
+      {label}
+    </Text>
+    <Text>{children || '—'}</Text>
+  </Stack>
+);
 
 const UserRead = () => {
-    const { id } = useParams();
-    const [loading, setLoading] = useState(true)
-    const [showPassowrdInputForm, setPasswordInputForm] = useState(false)
-    const navigate = useNavigate()
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+  const [showReset, setShowReset] = useState(false);
+  const [password, setPassword] = useState('');
+  const [saving, setSaving] = useState(false);
 
-    const initialFormState = {
-        id: '',
-        userName: "",
-        role: {
-            role: '',
-            desc: ''
-        },
-        active: "",
-        userdetails: {
-            firstName: '',
-            lastName: '',
-            email: '',
-            height: '',
-            weight: ''
-        },
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setUser(await getUserByID(id));
+      } catch (error) {
+        displayErrorMessage(error, navigate, null);
+        navigate('/admin/users');
+      }
+    };
+    fetchData();
+  }, [id, navigate]);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      notifySuccess(await resetPasswordAPI({ userID: id, password }));
+    } catch (error) {
+      displayErrorMessage(error, navigate, null);
+    } finally {
+      navigate('/admin/users');
     }
-    const resetPasswordForm = {
-        userID: id,
-        password: ""
-    }
+  };
 
-    const [user, setUser] = useState(initialFormState);
-    const [reset, setReset] = useState(resetPasswordForm)
+  if (!user) return <LoadingState variant="page" />;
+  const d = user.userdetails;
 
-
-    useEffect(() => {
-        const fecthData = async () => {
-            try{
-                let response = await getUserByID(id)
-                setUser(response)
-                setLoading(false)
-            }catch(error){
-                displayErrorMessage(error, navigate, null)
-                navigate("/admin/users")
-            }
-
-        }
-        fecthData();
-
-    }, [id, setUser, navigate]);
-
-
-    const handleNewPasswordChange = (event) => {
-        setReset({ ...reset, password: event.target.value });
-    }
-
-    const handleSubmit = async (event) => {
-        event.preventDefault();
-
-        try {
-            let response = await resetPasswordAPI(reset);
-            alert(response);
-        } catch (error) {
-            displayErrorMessage(error, navigate, null);
-        } finally {
-            navigate("/admin/users")
-        }
-
-    }
-
-    return (
-        <div>
-            <style>
-                {`
-                Input {
-                    margin-bottom: 10px;
-                }
-                `}
-
-            </style>
-            <Container fluid className='full-height-container'>
-
-            {loading ? (
-                    <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <Loader />
-                    </div>
-                ) : (
-                    <div>
-                <Label for='fullname'>User Full Name : </Label>
-                <Input disabled type='text' name='fullname' id='fullname' value={user.userdetails.firstName + user.userdetails.lastName}></Input>
-
-                <Label for='weight'>User Weight : </Label>
-                <Input disabled type='text' name='weight' id='weight' value={user.userdetails.weight}></Input>
-
-                <Label for='height'>User Height : </Label>
-                <Input disabled type='text' name='height' id='height' value={user.userdetails.height}></Input>
-
-                <Label for='role'>Current Role : </Label>
-                <Input disabled type='text' name='role' id='role' value={user.role.role}></Input>
-
-                <Label for='email'>Email : </Label>
-                <Input disabled type='text' name='email' id='email' value={user.userdetails.email}></Input>                <br />
-
-
-                <Button style={{ marginBottom: "25px" }} size='sm' color='warning' onClick={() => setPasswordInputForm(true)} >Reset user password </Button>
-
-                <br />
-
-                {showPassowrdInputForm && (
-                    <Form onSubmit={handleSubmit}>
-                        <FormGroup>
-                            <Label for='password'>New Password: </Label>
-                            <Input type='password' name='password' id='password' value={reset.password} onChange={handleNewPasswordChange} required
-                                minLength={6} placeholder='Mininum 6 Character'
-                            />
-                        </FormGroup>
-                        <Button color='primary' type='submit'>Save</Button>
-                        {' '}
-                        <Button color='secondary' onClick={() => setPasswordInputForm(false)}>Cancel</Button>
-                    </Form>
-                )}
-                <br />
-                        
-                    </div>
-
-                )}
-
-            </Container>
-        </div>
-    )
+  return (
+    <>
+      <PageHeader title={`${d.firstName} ${d.lastName}`} description={`@${user.userName}`} />
+      <Paper withBorder radius="md" p="xl" maw={720}>
+        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="lg">
+          <DetailItem label="Full name">{`${d.firstName} ${d.lastName}`}</DetailItem>
+          <DetailItem label="Role">{user.role.role}</DetailItem>
+          <DetailItem label="Email">{d.email}</DetailItem>
+          <DetailItem label="Height">{d.height}</DetailItem>
+          <DetailItem label="Weight">{d.weight}</DetailItem>
+        </SimpleGrid>
+        <Button mt="xl" variant="light" color="orange" leftSection={<TbKey size={16} />} onClick={() => setShowReset((v) => !v)}>
+          Reset user password
+        </Button>
+        <Collapse expanded={showReset}>
+          <form onSubmit={handleSubmit}>
+            <Stack gap="sm" mt="md" maw={360}>
+              <PasswordInput
+                label="New password"
+                value={password}
+                onChange={(e) => setPassword(e.currentTarget.value)}
+                required
+                minLength={6}
+                placeholder="Minimum 6 characters"
+                autoComplete="new-password"
+              />
+              <Group>
+                <Button type="submit" loading={saving}>
+                  Save
+                </Button>
+                <Button variant="default" onClick={() => setShowReset(false)}>
+                  Cancel
+                </Button>
+              </Group>
+            </Stack>
+          </form>
+        </Collapse>
+      </Paper>
+    </>
+  );
 };
+
 export default UserRead;

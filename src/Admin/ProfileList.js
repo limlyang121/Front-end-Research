@@ -1,87 +1,93 @@
-// @flow strict
-
 import * as React from 'react';
-import { deleteRole, getAllRoles } from './adminAxios'
 import { Link } from 'react-router-dom';
-import { Button, ButtonGroup, Container, Table } from 'reactstrap';
-import { Loader } from '@mantine/core';
-
-
+import { Button, Group, Paper, Table, Text } from '@mantine/core';
+import { TbEdit, TbPlus, TbTrash } from 'react-icons/tb';
+import { deleteRole, getAllRoles } from './adminAxios';
+import { PageHeader } from '../components/PageHeader';
+import { LoadingState } from '../components/LoadingState';
+import { EmptyState } from '../components/EmptyState';
+import { confirmAction, notifySuccess } from '../components/feedback';
 
 function ProfileList() {
-    const [role, setRoles] = React.useState([]);
-    const [loading, setLoading] = React.useState(true);
+  const [roles, setRoles] = React.useState([]);
+  const [loading, setLoading] = React.useState(true);
 
+  React.useEffect(() => {
+    const fetchRole = async () => {
+      setRoles(await getAllRoles());
+      setLoading(false);
+    };
+    setLoading(true);
+    fetchRole();
+  }, []);
 
-    React.useEffect(() => {
-        const fetchRole = async () => {
-            let response = await getAllRoles();
-            setRoles(response)
-            setLoading(false)
+  const remove = (name) =>
+    confirmAction({
+      title: 'Delete role?',
+      message: `The role "${name}" will be removed.`,
+      confirmLabel: 'Delete',
+      color: 'red',
+      onConfirm: async () => {
+        const response = await deleteRole(name);
+        if (typeof response === 'string' && response) notifySuccess(response);
+        setRoles((prev) => prev.filter((i) => i.role !== name));
+      },
+    });
+
+  const rows = roles.map((role) => (
+    <Table.Tr key={role.role}>
+      <Table.Td>
+        <Text fw={600} size="sm">
+          {role.role}
+        </Text>
+      </Table.Td>
+      <Table.Td>{role.desc}</Table.Td>
+      <Table.Td>
+        <Group gap="xs" wrap="nowrap">
+          <Button size="xs" variant="light" leftSection={<TbEdit size={14} />} component={Link} to={`/admin/roles/form/${role.role}`}>
+            Edit
+          </Button>
+          <Button size="xs" variant="light" color="red" leftSection={<TbTrash size={14} />} onClick={() => remove(role.role)}>
+            Delete
+          </Button>
+        </Group>
+      </Table.Td>
+    </Table.Tr>
+  ));
+
+  return (
+    <>
+      <PageHeader
+        title="User Profiles"
+        description="Roles that can be given to user accounts."
+        actions={
+          <Button leftSection={<TbPlus size={16} />} component={Link} to="/admin/roles/form/new">
+            Add role
+          </Button>
         }
-
-        setLoading(true)
-
-        fetchRole()
-    }, [setRoles])
-
-    const remove = async (name) => {
-        if (window.confirm("Delete? ")) {
-            await deleteRole(name)
-                .then(() => {
-                    let updatedGroups = [...role].filter(i => i.role !== name);
-                    setRoles(updatedGroups);
-                });
-        }
-    }
-
-    const roleList = role.map(role => {
-        return (
-            <tr key={role.role}>
-                <td style={{ whiteSpace: 'nowrap' }}>{role.role}</td>
-                <td style={{ whiteSpace: 'nowrap' }}>{role.desc}</td>
-                <td>
-                    <ButtonGroup style={{ gap: "10px" }}>
-                        <Button size="sm" color="primary" tag={Link} to={`/admin/roles/form/${role.role}`}>Edit</Button>
-                        <Button size="sm" color="danger" onClick={() => remove(role.role)}>Delete</Button>
-                    </ButtonGroup>
-                </td>
-            </tr>
-
-        )
-    })
-
-    return (
-        <div>
-            <Container fluid className='full-height-container'>
-                <div className="float-end">
-                    <Button color="success" tag={Link} to="/admin/roles/form/new">
-                        Add Profile
-                    </Button>
-                </div>
-                <h3>My Profile</h3>
-
-                {loading ? (
-                    <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <Loader />
-                    </div>) : (
-                    <Table striped bordered hover className="mt-4">
-                        <thead>
-                            <tr>
-                                <th width="20%" className="col-sm 4">
-                                    Role Name
-                                </th>
-                                <th width="40%">Role Descritpion</th>
-                                <th width="60%">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>{roleList}</tbody>
-                    </Table>
-                )}
-            </Container>
-        </div>
-
-    );
-};
+      />
+      {loading ? (
+        <LoadingState />
+      ) : roles.length === 0 ? (
+        <EmptyState message="No roles to display" />
+      ) : (
+        <Paper withBorder radius="md">
+          <Table.ScrollContainer minWidth={560}>
+            <Table striped highlightOnHover verticalSpacing="sm">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th w="20%">Role</Table.Th>
+                  <Table.Th>Description</Table.Th>
+                  <Table.Th w={200}>Actions</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>{rows}</Table.Tbody>
+            </Table>
+          </Table.ScrollContainer>
+        </Paper>
+      )}
+    </>
+  );
+}
 
 export default ProfileList;

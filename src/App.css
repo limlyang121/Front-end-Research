@@ -49,12 +49,6 @@
   color: red;
 }
 
-thead{
-  background-color: #006DCC;
-  color: white;
-}
-
-
 
 fieldset{
   text-align: center !important;
@@ -76,10 +70,4 @@ legend {
 
 table{
   justify-content: center;
-}
-
-@import url('https://fonts.googleapis.com/css?family=Josefin+Sans');
-
-body {
-  font-family: 'Josefin Sans', cursive !important;
 }

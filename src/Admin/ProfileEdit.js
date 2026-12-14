@@ -1,118 +1,80 @@
-// @flow strict
-
 import * as React from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Form, Container, FormGroup, Input, Label, Button } from 'reactstrap';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Button, Group, Paper, Stack, Textarea, TextInput } from '@mantine/core';
 import { addRole, getRoleByName, updateRole } from './adminAxios';
-import { Loader } from '@mantine/core';
+import { PageHeader } from '../components/PageHeader';
+import { LoadingState } from '../components/LoadingState';
+import { notifyError, notifySuccess } from '../components/feedback';
 
 function ProfileEdit() {
+  const [role, setRole] = React.useState({ role: '', desc: '' });
+  const { name } = useParams();
+  const isNew = name === 'new';
+  const navigate = useNavigate();
+  const [loading, setLoading] = React.useState(true);
+  const [saving, setSaving] = React.useState(false);
 
-    const roleInitialState = {
-        role: {
-            role: "",
-            desc: ""
-        }
+  React.useEffect(() => {
+    const fetchData = async () => {
+      setRole(await getRoleByName(name));
+      setLoading(false);
+    };
+    if (!isNew) {
+      fetchData();
+    } else {
+      setLoading(false);
     }
+  }, [name, isNew]);
 
-    const [role, setRole] = React.useState(roleInitialState);
-    const { name } = useParams();
-    const navigate = useNavigate();
-    const [loading, setLoading] = React.useState(true);
+  const handleChange = (event) => {
+    const { name: field, value } = event.target;
+    setRole((prev) => ({ ...prev, [field]: value }));
+  };
 
-
-    React.useEffect(() => {
-        const fetchData = async (name) => {
-            let response = await getRoleByName(name);
-            setRole(response)
-            setLoading(false)
-
-        }
-
-        if (name !== "new") {
-            fetchData(name)
-        }else{
-            setLoading(false)
-        }
-
-
-    }, [name])
-
-    const handleChange = (event) => {
-        const { name, value } = event.target;
-        const field = name.split(".")[0];
-        const subfield = name.split(".")[1];
-
-
-        if (subfield) {
-            setRole(prevState => ({
-                ...prevState, [field]: { ...prevState[field], [subfield]: value }
-            }));
-        } else {
-            setRole({ ...role, [name]: value });
-        }
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      const response = isNew ? await addRole(role) : await updateRole(role, role.role);
+      notifySuccess(response);
+      navigate('/admin/roles');
+    } catch {
+      setSaving(false);
+      notifyError('Role name must be unique');
     }
+  };
 
-    const handleSubmit = async (event) => {
-        event.preventDefault();
-        try {
-            if (name === 'new') {
-                let reponse = await addRole(role)
-                alert(reponse)
+  if (loading) return <LoadingState variant="page" />;
 
-            } else {
-                let response = await updateRole(role, role.role);
-                alert(response)
-
-            }
-
-            navigate('/admin/roles');
-        } catch {
-            alert("Rolename Must be unique")
-        }
-    }
-
-
-    const title = <h2>{name === "new" ? 'Add Role' : 'Edit Role'}</h2>;
-
-    return (
-        <div>
-            <Container fluid className='full-height-container'>
-                {loading ? (
-                    <div style={{ textAlign: 'center', margin: '20px' }}>
-                        <Loader />
-                    </div>
-                ) : (
-                    <div>
-                        {title}
-
-                        <Form onSubmit={handleSubmit} method="post"   >
-                            <FormGroup>
-                                <Label for="role">Role:</Label>
-                                {name === "new" && <Input name="role" id='role' onChange={handleChange} />}
-                                {name !== "new" && <Input name="role" id='role' onChange={handleChange} value={role.role} disabled />}
-
-                            </FormGroup>
-
-                            <FormGroup>
-                                <Label for="desc">Descritpion</Label>
-                                <Input type='textarea' name="desc" id='desc' onChange={handleChange} value={role.desc} />
-
-                            </FormGroup>
-
-                            <br />
-
-                            <Button type='submit' color='primary'>Submit</Button>
-                        </Form>
-
-
-                    </div>
-
-                )}
-
-            </Container>
-        </div>
-    );
-};
+  return (
+    <>
+      <PageHeader title={isNew ? 'Add Role' : 'Edit Role'} />
+      <Paper withBorder radius="md" p="xl" maw={720}>
+        <form onSubmit={handleSubmit}>
+          <Stack gap="md">
+            <TextInput
+              label="Role"
+              name="role"
+              value={role.role}
+              onChange={handleChange}
+              disabled={!isNew}
+              required
+              description={isNew ? undefined : 'A role name cannot be changed'}
+            />
+            <Textarea label="Description" name="desc" value={role.desc || ''} onChange={handleChange} autosize minRows={4} />
+            <Group justify="flex-end" mt="sm">
+              <Button variant="default" component={Link} to="/admin/roles">
+                Cancel
+              </Button>
+              <Button type="submit" loading={saving}>
+                Submit
+              </Button>
+            </Group>
+          </Stack>
+        </form>
+      </Paper>
+    </>
+  );
+}
 
 export default ProfileEdit;
